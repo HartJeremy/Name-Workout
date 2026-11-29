@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#14263d"><title>AMPED | Light Up December</title><link rel="stylesheet" href="december.css"></head>
+<body><main id="december" class="challenge">
+ <header class="hero">
+  <p class="eyebrow">AMPED <span> / </span> DECEMBER 2026</p>
+  <div class="scene" aria-label="Max's seasonal appearance"><div id="mascot"></div><p id="season-label" class="season-label"></p></div>
+  <h1>Light Up December</h1><p class="tagline">31 days. 31 workouts. One brighter season.</p>
+ </header>
+ <section id="progress-card" class="progress-card" aria-labelledby="progress-title"><div class="progress-heading"><h2 id="progress-title">Your lights</h2><span id="progress-count" aria-live="polite">0 / 31</span></div><div id="lights" class="lights" aria-label="December workouts"></div><p class="key"><span class="lit-dot"></span> Completed <span class="today-dot"></span> Today <span class="locked-dot"></span> Upcoming</p></section>
+ <section id="daily" class="daily" aria-labelledby="daily-title"><div class="day-line"><span id="day-label"></span><span id="day-status"></span></div><h2 id="daily-title"></h2><div id="moves"></div><p id="daily-note" class="note"></p><button id="complete" class="primary" type="button">Complete workout &amp; light up</button><p id="feedback" class="feedback" role="status" aria-live="polite"></p></section>
+ <p class="footer">Move at your pace. Every light counts.</p><p id="storage-warning" class="warning" role="status" hidden>Progress cannot be saved on this device. It will last only while this page is open.</p>
+ <section id="preview-panel" class="preview" hidden><label for="preview-date">Local preview date</label><input id="preview-date" type="date" min="2026-11-30" max="2027-01-01"><p>Preview progress is separate from live progress.</p></section>
+ <noscript>Enable JavaScript to reveal the workouts and save your progress.</noscript>
+</main><script type="module" src="december.js"></script></body></html>
