@@ -31,3 +31,31 @@ h1{position:relative;margin:1px 7px 0;font-size:clamp(30px,7.8vw,47px);font-weig
 
 /* Color previews are informational: both cards retain equal visual weight. */
 .choice-color{display:flex;align-items:center;justify-content:center;gap:6px;min-height:26px;width:100%;font-size:12px;font-weight:700;color:#e0eaf5;line-height:1.25}.choice-swatch{position:relative;display:inline-block;flex:none;width:13px;height:17px;border-radius:50% 50% 42% 42%;background:var(--preview-color);border:1px solid #a9bad0;margin-bottom:3px}.choice-swatch:after{content:'';position:absolute;left:3px;right:3px;bottom:-4px;height:4px;border-radius:1px;background:#9aabba}.choice-color-name{overflow-wrap:anywhere}
+
+/* v10: compact integrated hero, restrained seasonal accents and workout-first layout. */
+.challenge{padding:9px 9px 16px;background:linear-gradient(165deg,#102a46,#08182e 55%)}
+.hero{border-radius:16px;padding:0 0 6px;box-shadow:none;background:linear-gradient(180deg,#102744,#0b1c33)}
+.eyebrow{padding:10px 5px 3px;font-size:10px;letter-spacing:1.7px}
+.hero-main{position:relative;display:grid;grid-template-columns:43% 57%;align-items:center;min-height:176px;isolation:isolate;overflow:hidden;background:linear-gradient(180deg,#10274400 55%,#0b1c33ee 100%),url('assets/winter-scene.svg') center/cover no-repeat}
+.hero-main::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 24% 45%,var(--season-halo,#e8b76b22),transparent 58%);z-index:-1;pointer-events:none}
+.scene{height:clamp(164px,43vw,258px);min-height:0;background:none;overflow:hidden;border:0;padding:0}
+#mascot{inset:2px 0 4px;height:auto;align-items:end;justify-content:center}
+#mascot::before{content:'';position:absolute;bottom:5%;left:19%;width:62%;height:9%;border-radius:50%;background:#0b1e3866;filter:blur(4px);z-index:-1}
+.max-art{height:100%;width:100%;padding:0;object-fit:contain;filter:none}
+.hero-copy{padding:8px 9px 6px 2px;text-align:center;min-width:0}
+.season-label{position:static;transform:none;white-space:normal;display:inline-block;max-width:100%;padding:4px 8px;margin:0 0 7px;font-size:11px;line-height:1.25;background:#10243bd9;border:1px solid #7896b77a;color:#ffe5ae}
+.hero-copy h1{font-size:clamp(24px,6.2vw,39px);margin:0;line-height:1.04;letter-spacing:-.7px;text-shadow:0 2px 6px #051225}
+.tagline{font-size:12px;margin:7px 0 0}
+.challenge-help{font-size:13px;min-height:44px;padding:4px 0;white-space:normal}
+.help-panel{margin:6px 10px 8px}.help-bubble{width:calc(100% - 20px);max-width:310px;margin:4px auto 8px}
+.daily,.progress-card{margin-top:10px;border:1px solid #345676;box-shadow:none;border-radius:15px;padding:13px 11px}
+.daily h2{font-size:23px;margin:7px 0 5px}.choice-grid{margin:9px 0;gap:8px}.choice-card{gap:5px;padding:8px 7px;background:#11283e;border-width:1px;border-color:color-mix(in srgb,var(--choice) 55%,#56718d)}
+.choice-card.chosen{border-width:2px;border-color:var(--choice);padding:7px 6px;box-shadow:0 0 10px color-mix(in srgb,var(--choice) 24%,transparent)}
+.choice-card.chosen .choose-button{background:var(--choice);border-color:var(--choice);color:#13263a}.choice-color{font-size:12px}.choice-color-name{color:var(--choice)}
+.choice-name{min-height:2.4em}.note{margin:8px 0}.primary{padding:12px 6px}.light.selected:not(.done) .bulb{box-shadow:0 0 0 2px #112339,0 0 0 4px #90d2ff}.light.selected.done .bulb{box-shadow:0 0 12px var(--bulb),0 0 0 2px #112339,0 0 0 4px #90d2ff}
+@media(max-width:360px){.challenge{padding:7px 6px 14px}.hero-main{grid-template-columns:42% 58%;min-height:160px}.scene{height:158px}.hero-copy h1{font-size:23px}.hero-copy{padding-right:5px}.season-label{font-size:10px}.choice-card .info-button{width:44px;height:44px}.daily,.progress-card{padding:11px 9px}}
+
+/* v12: preserve legibility across the expanded bulb palette. */
+.light.done .bulb{color:var(--bulb-ink,#15263a)}
+.choice-card.chosen .choose-button{color:var(--choice-ink,#13263a)}
+.choice-color-name{color:#e0eaf5}

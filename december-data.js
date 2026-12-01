@@ -37,7 +37,7 @@ export const WORKOUTS=[
    },
    {
     "name": "High Knees",
-    "amount": 40,
+    "amount": 60,
     "unit": "reps",
     "perSide": false,
     "alternating": true,
@@ -205,7 +205,7 @@ export const WORKOUTS=[
   "moves": [
    {
     "name": "High Knees",
-    "amount": 50,
+    "amount": 80,
     "unit": "reps",
     "perSide": false,
     "alternating": true,
@@ -270,12 +270,12 @@ export const WORKOUTS=[
   "title": "Stability",
   "moves": [
    {
-    "name": "Single-Leg Balance",
-    "amount": 30,
-    "unit": "sec",
-    "perSide": true,
-    "alternating": false,
-    "focus": "Balance"
+    "name": "Single-Leg Deadlifts",
+    "amount": 24,
+    "unit": "reps",
+    "perSide": false,
+    "alternating": true,
+    "focus": "Lower body / balance"
    },
    {
     "name": "Hand-Release Push-Ups",
@@ -358,12 +358,12 @@ export const WORKOUTS=[
   "title": "Cardio",
   "moves": [
    {
-    "name": "Fast Feet",
-    "amount": 45,
-    "unit": "sec",
+    "name": "Standing Cross-Body Crunches",
+    "amount": 40,
+    "unit": "reps",
     "perSide": false,
-    "alternating": false,
-    "focus": "Cardio"
+    "alternating": true,
+    "focus": "Standing core / cardio"
    },
    {
     "name": "Wide Push-Ups",
@@ -381,7 +381,7 @@ export const WORKOUTS=[
   "moves": [
    {
     "name": "Squat-to-Reaches",
-    "amount": 20,
+    "amount": 30,
     "unit": "reps",
     "perSide": false,
     "alternating": false,
@@ -403,19 +403,19 @@ export const WORKOUTS=[
   "moves": [
    {
     "name": "World's Greatest Stretches",
-    "amount": 20,
+    "amount": 12,
     "unit": "reps",
     "perSide": false,
     "alternating": true,
     "focus": "Mobility"
    },
    {
-    "name": "Reverse Snow Angels",
-    "amount": 20,
+    "name": "Calf Raises",
+    "amount": 40,
     "unit": "reps",
     "perSide": false,
     "alternating": false,
-    "focus": "Upper body / mobility"
+    "focus": "Lower body"
    }
   ]
  },
@@ -433,7 +433,7 @@ export const WORKOUTS=[
    },
    {
     "name": "High Knees",
-    "amount": 40,
+    "amount": 60,
     "unit": "reps",
     "perSide": false,
     "alternating": true,
@@ -499,7 +499,7 @@ export const WORKOUTS=[
    },
    {
     "name": "Cross-Country Skiers",
-    "amount": 50,
+    "amount": 60,
     "unit": "reps",
     "perSide": false,
     "alternating": true,
@@ -542,12 +542,12 @@ export const WORKOUTS=[
     "focus": "Full body"
    },
    {
-    "name": "Reverse Snow Angels",
-    "amount": 20,
+    "name": "Dead Bugs",
+    "amount": 30,
     "unit": "reps",
     "perSide": false,
-    "alternating": false,
-    "focus": "Upper body / mobility"
+    "alternating": true,
+    "focus": "Core"
    }
   ]
  },
@@ -630,12 +630,12 @@ export const WORKOUTS=[
     "focus": "Upper body"
    },
    {
-    "name": "Good Mornings",
-    "amount": 20,
+    "name": "Single-Leg Glute Bridges",
+    "amount": 24,
     "unit": "reps",
     "perSide": false,
-    "alternating": false,
-    "focus": "Lower body / mobility"
+    "alternating": true,
+    "focus": "Lower body"
    }
   ]
  },
@@ -737,7 +737,7 @@ export const GUIDES={
  },
  "Bird Dogs": {
   "how": "On hands and knees, extend opposite arm and leg, return and alternate.",
-  "cue": "Keep hips and shoulders square.",
+  "cue": "Keep hips and shoulders square; pause for two seconds at each extension.",
   "modification": "Extend one limb at a time."
  },
  "Dead Bugs": {
@@ -792,7 +792,7 @@ export const GUIDES={
  },
  "Reverse Snow Angels": {
   "how": "Lie face down, sweep arms from sides toward overhead, then back.",
-  "cue": "Keep movements slow and shoulders relaxed.",
+  "cue": "Move slowly, pause briefly overhead, and keep your neck relaxed. Do not force shoulder range.",
   "modification": "Use a smaller arm arc."
  },
  "Thoracic Rotations": {
@@ -862,7 +862,7 @@ export const GUIDES={
  },
  "World's Greatest Stretches": {
   "how": "Step into a long lunge, bring one hand toward floor, rotate other arm up, return and alternate.",
-  "cue": "Move slowly; keep rotation comfortable.",
+  "cue": "Move slowly; hold each comfortable rotation for two to three seconds before returning.",
   "modification": "Shorten lunge or place hand on thigh."
  },
  "Deep Squat-to-Stands": {
@@ -881,7 +881,7 @@ export const GUIDES={
   "modification": "Reduce depth."
  },
  "Staggered Push-Ups": {
-  "how": "Place one hand slightly forward of the other. Lower and press, switching hand positions halfway.",
+  "how": "Place one hand slightly forward of the other. Lower and press, then switch the staggered hand positions before the next rep. Count each push-up as one rep.",
   "cue": "Keep torso square and elbows controlled.",
   "modification": "Use a stable elevated surface."
  },
@@ -902,11 +902,11 @@ export const GUIDES={
  },
  "Single-Leg Deadlifts": {
   "how": "Stand on one leg, hinge forward as other leg extends back, return and alternate.",
-  "cue": "Keep hips square and spine neutral.",
+  "cue": "Keep hips square, supporting knee soft and spine neutral. Lower slowly without forcing range.",
   "modification": "Use a fingertip for balance."
  },
  "Single-Leg Glute Bridges": {
-  "how": "Lie on back with one foot planted, lift hips, lower and alternate.",
+  "how": "Lie on your back with one foot planted and the other leg lifted. Raise hips, lower slowly, then switch legs. Count each lift as one rep, 12 on each side for 24 total.",
   "cue": "Keep pelvis level; squeeze glutes.",
   "modification": "Use both feet if needed."
  },
@@ -914,6 +914,16 @@ export const GUIDES={
   "how": "Step forward into a lunge, push back to standing and alternate.",
   "cue": "Keep front knee aligned and land softly.",
   "modification": "Shorten stride or use reverse lunges."
+ },
+ "Standing Cross-Body Crunches": {
+  "how": "Stand tall with hands lightly behind your head or across your chest. Lift one knee toward the opposite elbow, gently rotate your torso, return to standing and alternate. Count each side as one rep.",
+  "cue": "Move deliberately without pulling on your neck or rounding your back. Keep the supporting knee soft.",
+  "modification": "Lift the knee only as high as comfortable, or bring the opposite hand toward the thigh."
+ },
+ "Calf Raises": {
+  "how": "Stand with feet about hip-width apart. Rise onto the balls of your feet, pause for two seconds, then lower your heels slowly. Repeat.",
+  "cue": "Keep your weight even across both feet and avoid bouncing or rolling your ankles outward.",
+  "modification": "Use a wall for balance, reduce the range or split into sets."
  }
 };
 export function eastDate(date=new Date()){
@@ -921,7 +931,16 @@ export function eastDate(date=new Date()){
  const p=Object.fromEntries(parts.map(x=>[x.type,x.value]));return `${p.year}-${p.month}-${p.day}`;
 }
 export function availableDay(date){return date<START?0:date>END?31:Number(date.slice(-2));}
+// Approved December palette. Past earned colors are retained independently.
 export function season(day){
+ if(day<=3)return {id:'cocoa',label:'Hello, December!',colors:['#ffe34d','#9560f5'],names:['Golden yellow','Violet']};
+ if(day<=12)return {id:'hanukkah',label:'Festival of Lights',colors:['#3675ef','#ffffff'],names:['Royal blue','White']};
+ if(day<=23)return {id:'sweater',label:'Holiday Cheer',colors:['#ff922b','#ff78ab'],names:['Orange','Rose pink']};
+ if(day<=25)return {id:'christmas',label:'Merry Christmas',colors:['#ef383f','#21b765'],names:['Red','Green']};
+ if(day<=30)return {id:'snow',label:'Winter Wonderland',colors:['#64e5ff','#b6a6ff'],names:['Ice cyan','Soft lavender']};
+ return {id:'newyear',label:"New Year's Eve",colors:['#00c6a5','#d83fd8'],names:['Teal','Magenta']};
+}
+function previousSeason(day){
  if(day<=3)return {id:'cocoa',label:'Hello, December!',colors:['#ffc86b','#b5d8ef'],names:['Gold','Ice blue']};
  if(day<=12)return {id:'hanukkah',label:'Festival of Lights',colors:['#478fe6','#ffffff'],names:['Blue','White']};
  if(day<=23)return {id:'sweater',label:'Holiday Cheer',colors:['#e8b54d','#52b686'],names:['Gold','Green']};
@@ -938,3 +957,38 @@ export function cleanProgress(raw){
 }
 export function setCompletion(raw,day,limit,choice){const p=cleanProgress(raw);if(!Number.isInteger(day)||day<1||day>limit||day>31)return p;if(choice===null)delete p[day];else if(['A','B'].includes(choice))p[day]=choice;return p;}
 export function lightColor(day,choice){return choice==='legacy'?'#cbd5e1':choice==='A'?season(day).colors[0]:choice==='B'?season(day).colors[1]:null;}
+
+// A sidecar keeps the old choice-only storage format compatible with v9.
+function colorRecord(day,choice,palette=season){
+ if(choice==='legacy')return {choice,color:'#cbd5e1',name:'Original light'};
+ if(choice!=='A'&&choice!=='B')return null;
+ const t=palette(day),i=choice==='B'?1:0;
+ return {choice,color:t.colors[i],name:t.names[i]};
+}
+export function restoreLightHistory(progress,raw){
+ const result={};
+ for(const [day,choice] of Object.entries(cleanProgress(progress))){
+  const entry=raw&&typeof raw==='object'?raw[day]:null;
+  const old=colorRecord(Number(day),choice,previousSeason),current=colorRecord(Number(day),choice);
+  const valid=entry&&entry.choice===choice&&[old,current].some(x=>x.color===entry.color&&x.name===entry.name);
+  result[day]=valid?{choice,color:entry.color,name:entry.name}:old;
+ }
+ return result;
+}
+export function updateLightHistory(history,progress,day){
+ const next=restoreLightHistory(progress,history);
+ if(progress[day])next[day]=colorRecord(day,progress[day]);
+ else delete next[day];
+ return next;
+}
+export function earnedLight(day,choice,history){
+ if(!choice)return null;
+ const entry=history?.[day];
+ return entry?.choice===choice?entry:colorRecord(day,choice,previousSeason);
+}
+// Choose high-contrast number/button text for each actual light color.
+export function bulbInk(hex){
+ const channels=hex.slice(1).match(/../g).map(x=>parseInt(x,16)/255).map(x=>x<=0.04045?x/12.92:((x+0.055)/1.055)**2.4);
+ const l=channels[0]*0.2126+channels[1]*0.7152+channels[2]*0.0722;
+ return l>0.179?'#000000':'#ffffff';
+}
