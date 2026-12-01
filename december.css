@@ -59,3 +59,10 @@ h1{position:relative;margin:1px 7px 0;font-size:clamp(30px,7.8vw,47px);font-weig
 .light.done .bulb{color:var(--bulb-ink,#15263a)}
 .choice-card.chosen .choose-button{color:var(--choice-ink,#13263a)}
 .choice-color-name{color:#e0eaf5}
+
+/* v14: a quiet, grounded winter scene with an unobstructed text area. */
+.hero-main{background-image:linear-gradient(90deg,transparent 24%,#10243e18 38%,#0b1c33e0 70%,#0b1c33f5 100%),url('assets/winter-scene.svg');background-size:100% 100%;background-position:center;background-repeat:no-repeat}
+.hero-main::before{background:radial-gradient(ellipse at 22% 42%,var(--season-halo,#e8b76b22),transparent 47%);}
+#mascot{inset:2px 0 6px;}
+#mascot::before{bottom:3.7%;left:26%;width:48%;height:6%;background:#142c4988;filter:blur(3px)}
+.hero-copy{position:relative;z-index:1;}
