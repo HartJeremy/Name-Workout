@@ -19,6 +19,7 @@ function read(){try{
 function save(){try{localStorage.setItem(colorKey,JSON.stringify(lightHistory));localStorage.setItem(key,JSON.stringify(progress));}catch(e){storageOK=false;} $('storage-warning').hidden=storageOK;}
 progress=read();$('storage-warning').hidden=storageOK;
 function today(){return preview?mockDate:eastDate();}
+function canShareLights(date,completed){return date===END?Boolean(completed[31]):date>END&&Object.keys(completed).length>0;}
 function updateHelp(){ $('help-bubble').hidden=helpSeen||today()<START||today()>END||!$('help-panel').hidden; }
 function openHelp(){helpSeen=true;try{localStorage.setItem(helpKey,'1');}catch(e){} $('help-panel').hidden=false;$('challenge-help').setAttribute('aria-expanded','true');updateHelp();$('close-help').focus();}
 function closeHelp(){ $('help-panel').hidden=true;$('challenge-help').setAttribute('aria-expanded','false');updateHelp();$('challenge-help').focus(); }
@@ -27,7 +28,22 @@ $('help-bubble').addEventListener('click',openHelp);$('close-help').addEventList
 
 function node(tag,cls,txt){const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n;}
 // Date-specific artwork is bundled locally for offline access.
+const carolAppearances=Object.freeze({
+ 10:{id:'carol-scrooge',label:'Scrooge'},
+ 11:{id:'carol-past',label:'Ghost of Christmas Past'},
+ 12:{id:'carol-present',label:'Ghost of Christmas Present'},
+ 13:{id:'carol-future',label:'Ghost of Christmas Yet to Come'}
+});
+function heroAppearance(day){
+ if(carolAppearances[day])return {...carolAppearances[day],scene:'carol'};
+ if(day>=4&&day<=9)return {id:'hanukkah',label:'Festival of Lights',scene:'hanukkah'};
+ const theme=season(day);return {id:theme.id,label:theme.label,scene:'winter'};
+}
 const mascotLooks=Object.freeze({
+ 'carol-scrooge':'Max as Ebenezer Scrooge, holding a candle',
+ 'carol-past':'Max as the Ghost of Christmas Past, holding an hourglass',
+ 'carol-present':'Max as the Ghost of Christmas Present in green robes and holly',
+ 'carol-future':'Max as the Ghost of Christmas Yet to Come in a dark hood',
  cocoa:'Max wearing earmuffs and mittens, holding a mug of hot cocoa',
  hanukkah:'Max wearing a blue and white Hanukkah sweater and holding a dreidel',
  sweater:'Max wearing a festive red and green sweater',
@@ -54,7 +70,7 @@ function addTimer(el,seconds,perSide=false){const sideDuration=seconds;if(perSid
 function renderLights(limit){
  const lights=$('lights');lights.replaceChildren();let count=0;
  for(const workout of WORKOUTS){const d=workout.day,done=Boolean(progress[d])&&d<=limit,b=node('button','light'+(done?' done':'')+(d===limit&&today()<=END?' today':'')+(d===selected?' selected':''));b.type='button';b.disabled=d>limit;const earned=earnedLight(d,progress[d],lightHistory),name=earned?.name||'';b.setAttribute('aria-label',`December ${d}: ${d>limit?'upcoming':done?'completed, '+name:'available'}`);b.setAttribute('aria-pressed',String(d===selected));const bulb=node('span','bulb',String(d));if(done){count++;bulb.style.setProperty('--bulb',earned.color);bulb.style.setProperty('--bulb-ink',bulbInk(earned.color));}else bulb.style.setProperty('--bulb','#53677d');b.append(bulb);b.addEventListener('click',()=>{selected=d;choice=null;editing=false;render(false);$('daily').scrollIntoView({block:'start',behavior:'instant'});});lights.append(b);}
- $('progress-count').textContent=`${count} / 31`;$('recap').hidden=today()<END;$('share').disabled=!count||today()<END;
+ $('progress-count').textContent=`${count} / 31`;const shareReady=canShareLights(today(),progress);$('recap').hidden=!shareReady;$('share').disabled=!shareReady;
 }
 function renderDaily(limit){
  clearTimers();const moves=$('moves'),complete=$('complete'),undo=$('undo-completion'),cancel=$('cancel-change');undo.hidden=true;cancel.hidden=true;moves.replaceChildren();$('feedback').textContent='';if(!limit){$('day-label').textContent='STARTS DECEMBER 1';$('day-status').textContent='Coming soon';$('daily-title').textContent='Get ready to light up!';$('daily-note').textContent='A new workout unlocks each day in December. Come back on December 1.';complete.hidden=true;return;}
@@ -75,7 +91,7 @@ function renderDaily(limit){
  complete.textContent=editing?'Confirm change':done?'Change exercise':'Complete workout & light up';complete.classList.toggle('undo',false);complete.disabled=editing?(!['A','B'].includes(choice)||choice===progress[selected]):!done&&!['A','B'].includes(choice);undo.hidden=!done||editing;cancel.hidden=!editing;
 }
 function formatDuration(s){return s%60===0?`${s/60} min`:`${s} sec`;}
-function render(dateChanged){const date=today(),limit=availableDay(date);if(dateChanged||!selected||selected>limit){selected=limit;choice=null;editing=false;}if(limit===0)selected=0;lastDate=date;const theme=season(Math.max(1,limit));drawMax(theme.id);document.querySelector('.hero-main').style.setProperty('--season-halo',theme.colors[0]+'26');$('season-label').textContent=theme.label;renderLights(limit);renderDaily(limit);updateHelp();}
+function render(dateChanged){const date=today(),limit=availableDay(date);if(dateChanged||!selected||selected>limit){selected=limit;choice=null;editing=false;}if(limit===0)selected=0;lastDate=date;const day=Math.max(1,limit),theme=season(day),appearance=heroAppearance(day),hero=document.querySelector('.hero-main');drawMax(appearance.id);hero.dataset.scene=appearance.scene;hero.style.setProperty('--season-halo',theme.colors[0]+'26');$('season-label').textContent=appearance.label;renderLights(limit);renderDaily(limit);updateHelp();}
 function checkDate(){if(today()!==lastDate)render(true);}
 function refreshAfter(message,celebrate=false){choice=null;editing=false;render(false);$('feedback').textContent=message;if(celebrate){$('progress-card').classList.add('confetti');setTimeout(()=>$('progress-card').classList.remove('confetti'),800);}}
 $('complete').addEventListener('click',()=>{
@@ -85,13 +101,15 @@ $('complete').addEventListener('click',()=>{
  if(editing&&!already){refreshAfter('Completion changed in another window. Please select your exercise again.');return;}
  if(!['A','B'].includes(choice)||choice===progress[selected])return;
  progress=setCompletion(progress,selected,limit,choice);lightHistory=updateLightHistory(lightHistory,progress,selected);save();
- refreshAfter(already?'Exercise choice updated.':Object.keys(progress).length===31?'All 31 lights illuminated!':'One more light shining!',!already);
+ const finishedFinalDay=!already&&selected===31&&canShareLights(today(),progress);
+ refreshAfter(already?'Exercise choice updated.':Object.keys(progress).length===31?'All 31 lights illuminated!':finishedFinalDay?'Final workout complete! Your lights are ready to share.':'One more light shining!',!already);
+ if(finishedFinalDay)$('recap').scrollIntoView({block:'nearest',behavior:'instant'});
 });
 $('cancel-change').addEventListener('click',()=>{editing=false;choice=null;renderDaily(availableDay(today()));$('complete').focus();});
 $('undo-completion').addEventListener('click',()=>{const limit=availableDay(today());if(!selected||selected>limit)return;progress=storageOK?read():progress;progress=setCompletion(progress,selected,limit,null);lightHistory=updateLightHistory(lightHistory,progress,selected);save();refreshAfter('Completion removed.');});
 // Draw a shareable image locally, without uploading any participant data.
 $('share').addEventListener('click',()=>{
- if(today()<END)return;
+ if(!canShareLights(today(),progress))return;
  const limit=availableDay(today()),canvas=document.createElement('canvas');canvas.width=900;canvas.height=870;const c=canvas.getContext('2d');if(!c)return;const bg=c.createLinearGradient(0,0,0,870);bg.addColorStop(0,'#203b58');bg.addColorStop(1,'#101e31');c.fillStyle=bg;c.fillRect(0,0,900,870);c.textAlign='center';c.fillStyle='#ffe3ac';c.font='bold 52px system-ui';c.fillText('Light Up December',450,100);c.fillStyle='#c5d6e8';c.font='26px system-ui';c.fillText('AMPED • December 2026',450,145);let count=0;
  for(let row=0;row<5;row++){const n=Math.min(7,31-row*7),y=220+row*108;c.strokeStyle='#657b78';c.lineWidth=4;c.beginPath();c.moveTo(85,y);c.quadraticCurveTo(450,y+30,815,y);c.stroke();for(let col=0;col<n;col++){const d=row*7+col+1,x=100+col*116+(7-n)*58,yy=y+30;const color=d<=limit?earnedLight(d,progress[d],lightHistory)?.color:null;if(color)count++;c.fillStyle='#718378';c.fillRect(x-10,yy-29,20,14);c.fillStyle=color||'#35485e';c.shadowColor=color||'transparent';c.shadowBlur=color?26:0;c.beginPath();c.ellipse(x,yy,23,28,0,0,Math.PI*2);c.fill();c.shadowBlur=0;c.fillStyle=color?bulbInk(color):'#bdc9d6';c.font='bold 18px system-ui';c.fillText(String(d),x,yy+7);}}
  c.font='bold 38px system-ui';c.fillStyle='#ffe3ac';c.fillText(`${count} of 31 lights illuminated`,450,790);c.font='23px system-ui';c.fillStyle='#c5d6e8';c.fillText('Two choices. Equal credit. Your own pattern.',450,835);

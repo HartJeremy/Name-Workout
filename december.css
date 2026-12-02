@@ -66,3 +66,10 @@ h1{position:relative;margin:1px 7px 0;font-size:clamp(30px,7.8vw,47px);font-weig
 #mascot{inset:2px 0 6px;}
 #mascot::before{bottom:3.7%;left:26%;width:48%;height:6%;background:#142c4988;filter:blur(3px)}
 .hero-copy{position:relative;z-index:1;}
+
+/* Theatre cameo: artwork is independent of exercise palette and stored progress. */
+.hero-main[data-scene="carol"],.hero-main[data-scene="hanukkah"]{background-size:100% 100%,cover;background-position:center,left center;background-repeat:no-repeat;}
+.hero-main[data-scene="carol"]{background-image:linear-gradient(90deg,#07172c16 0%,#0b1c3344 42%,#0b1c33dd 67%,#0b1c33f5 100%),url('assets/carol-theatre.webp');}
+.hero-main[data-scene="hanukkah"]{background-image:linear-gradient(90deg,#07172c06 0%,#0b1c3320 42%,#0b1c33dd 67%,#0b1c33f5 100%),url('assets/hanukkah-scene.webp');}
+.hero-main[data-scene="carol"] #mascot::before{background:#12243870;}
+.hero-main[data-scene="carol"] .season-label{max-width:100%;white-space:normal;line-height:1.3;}
