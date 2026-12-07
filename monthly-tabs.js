@@ -57,7 +57,13 @@
     }
     tabs.forEach(({choice,button},i)=>{button.addEventListener('click',()=>{renderMonth();show(choice,true);});button.addEventListener('keydown',event=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;event.preventDefault();const index=event.key==='Home'?0:event.key==='End'?tabs.length-1:(i+(event.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length;tabs[index].button.focus();tabs[index].button.click();});});
     window.addEventListener('hashchange',()=>{renderMonth();show(choiceFromHash());});
-    const settings=document.getElementById('settingsBtn');if(settings)settings.addEventListener('click',()=>show('workouts',true),true);
+    const settings=document.getElementById('settingsBtn');
+    if(settings){
+      const openWorkouts=()=>{show('workouts',true);const panel=document.getElementById('settingsPanel');if(panel){panel.open=true;panel.scrollIntoView({behavior:'smooth'});}};
+      const openMonth=()=>{renderMonth();show('month',true);document.getElementById('monthly-featured-tab')?.focus();};
+      const settingsReady=import('./amped-settings.js').then(module=>module.installSettings({openWorkouts,openMonth})).catch(error=>{console.warn('AMPED settings could not load.',error);return openWorkouts;});
+      settings.addEventListener('click',event=>{event.preventDefault();event.stopImmediatePropagation();settingsReady.then(open=>open());},true);
+    }
     window.addEventListener('message',event=>{const frame=[featuredFrame,archiveFrame].find(f=>f&&event.source===f.contentWindow);if(!frame)return;if(event.origin!==location.origin&&!(event.origin==='null'&&location.origin==='null'))return;if(!event.data||event.data.type!=='name-wod-gratitude-height')return;const height=Number(event.data.height);if(Number.isFinite(height)&&height>=400&&height<=10000)frame.style.height=`${Math.ceil(height)}px`;});
     renderMonth();show(choiceFromHash());window.addEventListener('focus',renderMonth);document.addEventListener('visibilitychange',()=>{if(!document.hidden)renderMonth();});setInterval(renderMonth,60000);
   }

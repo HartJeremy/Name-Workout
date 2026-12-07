@@ -1,3 +1,4 @@
+import {drawDecemberTree} from './december-finale.js';
 import {WORKOUTS,START,END,eastDate,availableDay,season,GUIDES,cleanProgress,setCompletion,lightColor,restoreLightHistory,updateLightHistory,earnedLight,bulbInk} from './december-data.js';
 const $=id=>document.getElementById(id);
 const local=['localhost','127.0.0.1','[::1]'].includes(location.hostname);
@@ -59,18 +60,38 @@ function drawMax(id){
  img.src=`assets/max-${id}.webp`;
  mascot.replaceChildren(img);mascot.dataset.season=id;
 }
+function workoutVibrate(pattern){try{if(typeof navigator.vibrate==='function'&&localStorage.getItem('amped-vibration-enabled')!=='false')navigator.vibrate(pattern);}catch{}}
 function clearTimers(){for(const t of activeTimers)t();activeTimers=[];}
 function addTimer(el,seconds,perSide=false){const sideDuration=seconds;if(perSide)seconds*=2;const row=node('div','timer'),out=node('output'),start=node('button','small-button','Start timer'),reset=node('button','small-button','Reset');start.type=reset.type='button';let remaining=seconds,deadline=0,interval=0;
  function show(){out.textContent=`${Math.floor(remaining/60)}:${String(remaining%60).padStart(2,'0')}`+(perSide?(remaining>sideDuration?' · Side 1':remaining>0?' · Side 2 (switch!)':' · Done'):'');}
  function stop(){clearInterval(interval);interval=0;}
- function tick(){remaining=Math.max(0,Math.ceil((deadline-Date.now())/1000));show();if(!remaining){stop();start.textContent='Restart timer';}}
- start.addEventListener('click',()=>{if(interval){tick();stop();start.textContent='Resume timer';return;}if(!remaining)remaining=seconds;deadline=Date.now()+remaining*1000;start.textContent='Pause timer';interval=setInterval(tick,200);show();});
+ function tick(){const previous=remaining;remaining=Math.max(0,Math.ceil((deadline-Date.now())/1000));show();if(!remaining){stop();start.textContent='Restart timer';workoutVibrate([120,80,120]);}else if(perSide&&previous>sideDuration&&remaining<=sideDuration){workoutVibrate([100,60,100]);}}
+ start.addEventListener('click',()=>{if(interval){tick();if(interval){stop();start.textContent='Resume timer';}return;}if(!remaining)remaining=seconds;deadline=Date.now()+remaining*1000;start.textContent='Pause timer';interval=setInterval(tick,200);show();});
  reset.addEventListener('click',()=>{stop();remaining=seconds;start.textContent='Start timer';show();});activeTimers.push(stop);show();row.append(out,start,reset);el.append(row);
+}
+// The finale is a read-only projection of the existing saved light history.
+let finaleArt=null,finaleStatus='idle',finaleColors=[];
+function renderFinale(limit,ready){
+ const canvas=$('finale-tree'),status=$('finale-status'),share=$('share');
+ if(!ready){canvas.hidden=true;share.disabled=true;return;}
+ finaleColors=Array.from({length:31},(_,i)=>i+1<=limit?earnedLight(i+1,progress[i+1],lightHistory)?.color||null:null);
+ if(finaleStatus==='idle'){
+  finaleStatus='loading';finaleArt=new Image();
+  finaleArt.onload=()=>{finaleStatus='ready';renderFinale(availableDay(today()),canShareLights(today(),progress));};
+  finaleArt.onerror=()=>{finaleStatus='failed';renderFinale(availableDay(today()),canShareLights(today(),progress));};
+  finaleArt.src='assets/december-finale.webp';
+ }
+ if(finaleStatus==='ready'&&drawDecemberTree(canvas,finaleArt,finaleColors)){
+  canvas.hidden=false;status.textContent='';share.disabled=false;
+ }else{
+  canvas.hidden=true;share.disabled=finaleStatus==='loading';
+  status.textContent=finaleStatus==='loading'?'Preparing your December tree…':'Tree artwork unavailable. You can still share your original light display.';
+ }
 }
 function renderLights(limit){
  const lights=$('lights');lights.replaceChildren();let count=0;
  for(const workout of WORKOUTS){const d=workout.day,done=Boolean(progress[d])&&d<=limit,b=node('button','light'+(done?' done':'')+(d===limit&&today()<=END?' today':'')+(d===selected?' selected':''));b.type='button';b.disabled=d>limit;const earned=earnedLight(d,progress[d],lightHistory),name=earned?.name||'';b.setAttribute('aria-label',`December ${d}: ${d>limit?'upcoming':done?'completed, '+name:'available'}`);b.setAttribute('aria-pressed',String(d===selected));const bulb=node('span','bulb',String(d));if(done){count++;bulb.style.setProperty('--bulb',earned.color);bulb.style.setProperty('--bulb-ink',bulbInk(earned.color));}else bulb.style.setProperty('--bulb','#53677d');b.append(bulb);b.addEventListener('click',()=>{selected=d;choice=null;editing=false;render(false);$('daily').scrollIntoView({block:'start',behavior:'instant'});});lights.append(b);}
- $('progress-count').textContent=`${count} / 31`;const shareReady=canShareLights(today(),progress);$('recap').hidden=!shareReady;$('share').disabled=!shareReady;
+ $('progress-count').textContent=`${count} / 31`;const shareReady=canShareLights(today(),progress);$('recap').hidden=!shareReady;renderFinale(limit,shareReady);
 }
 function renderDaily(limit){
  clearTimers();const moves=$('moves'),complete=$('complete'),undo=$('undo-completion'),cancel=$('cancel-change');undo.hidden=true;cancel.hidden=true;moves.replaceChildren();$('feedback').textContent='';if(!limit){$('day-label').textContent='STARTS DECEMBER 1';$('day-status').textContent='Coming soon';$('daily-title').textContent='Get ready to light up!';$('daily-note').textContent='A new workout unlocks each day in December. Come back on December 1.';complete.hidden=true;return;}
@@ -104,17 +125,23 @@ $('complete').addEventListener('click',()=>{
  const finishedFinalDay=!already&&selected===31&&canShareLights(today(),progress);
  refreshAfter(already?'Exercise choice updated.':Object.keys(progress).length===31?'All 31 lights illuminated!':finishedFinalDay?'Final workout complete! Your lights are ready to share.':'One more light shining!',!already);
  if(finishedFinalDay)$('recap').scrollIntoView({block:'nearest',behavior:'instant'});
+ if(!already)workoutVibrate(finishedFinalDay?[100,70,100,70,180]:40);
 });
 $('cancel-change').addEventListener('click',()=>{editing=false;choice=null;renderDaily(availableDay(today()));$('complete').focus();});
 $('undo-completion').addEventListener('click',()=>{const limit=availableDay(today());if(!selected||selected>limit)return;progress=storageOK?read():progress;progress=setCompletion(progress,selected,limit,null);lightHistory=updateLightHistory(lightHistory,progress,selected);save();refreshAfter('Completion removed.');});
 // Draw a shareable image locally, without uploading any participant data.
 $('share').addEventListener('click',()=>{
  if(!canShareLights(today(),progress))return;
+ const tree=$('finale-tree');if(!tree.hidden){exportLights(tree,'amped-december-tree.png');return;}
  const limit=availableDay(today()),canvas=document.createElement('canvas');canvas.width=900;canvas.height=870;const c=canvas.getContext('2d');if(!c)return;const bg=c.createLinearGradient(0,0,0,870);bg.addColorStop(0,'#203b58');bg.addColorStop(1,'#101e31');c.fillStyle=bg;c.fillRect(0,0,900,870);c.textAlign='center';c.fillStyle='#ffe3ac';c.font='bold 52px system-ui';c.fillText('Light Up December',450,100);c.fillStyle='#c5d6e8';c.font='26px system-ui';c.fillText('AMPED • December 2026',450,145);let count=0;
  for(let row=0;row<5;row++){const n=Math.min(7,31-row*7),y=220+row*108;c.strokeStyle='#657b78';c.lineWidth=4;c.beginPath();c.moveTo(85,y);c.quadraticCurveTo(450,y+30,815,y);c.stroke();for(let col=0;col<n;col++){const d=row*7+col+1,x=100+col*116+(7-n)*58,yy=y+30;const color=d<=limit?earnedLight(d,progress[d],lightHistory)?.color:null;if(color)count++;c.fillStyle='#718378';c.fillRect(x-10,yy-29,20,14);c.fillStyle=color||'#35485e';c.shadowColor=color||'transparent';c.shadowBlur=color?26:0;c.beginPath();c.ellipse(x,yy,23,28,0,0,Math.PI*2);c.fill();c.shadowBlur=0;c.fillStyle=color?bulbInk(color):'#bdc9d6';c.font='bold 18px system-ui';c.fillText(String(d),x,yy+7);}}
  c.font='bold 38px system-ui';c.fillStyle='#ffe3ac';c.fillText(`${count} of 31 lights illuminated`,450,790);c.font='23px system-ui';c.fillStyle='#c5d6e8';c.fillText('Two choices. Equal credit. Your own pattern.',450,835);
- canvas.toBlob(async blob=>{if(!blob)return;const file=new File([blob],'amped-december-lights.png',{type:'image/png'});if(navigator.canShare?.({files:[file]})&&navigator.share){try{await navigator.share({files:[file],title:'My December Lights'});return;}catch(e){if(e.name==='AbortError')return;}}const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);},'image/png');
+ exportLights(canvas,'amped-december-lights.png');
 });
+function exportLights(canvas,filename){
+ canvas.toBlob(async blob=>{if(!blob){$('finale-status').textContent='Could not create the image. Please try again.';return;}const file=new File([blob],filename,{type:'image/png'});if(navigator.canShare?.({files:[file]})&&navigator.share){try{await navigator.share({files:[file],title:'My December Lights'});return;}catch(e){if(e.name==='AbortError')return;}}const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);},'image/png');
+}
+
 if(preview){$('preview-panel').hidden=false;$('preview-date').value=mockDate;$('preview-date').addEventListener('change',e=>{if(!e.target.value)return;mockDate=e.target.value;render(true);});}
 render(true);
 window.addEventListener('focus',checkDate);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkDate();});setInterval(checkDate,30000);

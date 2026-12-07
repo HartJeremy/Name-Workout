@@ -430,7 +430,6 @@ function showMascotMessage(){
   toast.classList.add('show');
   if(mascotToastTimer) clearTimeout(mascotToastTimer);
   mascotToastTimer = setTimeout(()=>toast.classList.remove('show'),APP_CONFIG.mascot.toastDurationMs);
-  vibrate(20);
 }
 
 function secureRandomInt(max){
@@ -528,7 +527,6 @@ async function animateD20(finalValue,duration = 850){
   const gesture=pendingD20Gesture;pendingD20Gesture=null;
   await d20Visual.roll(finalValue,duration,gesture);
   value.textContent=String(finalValue);value.classList.add('landed');
-  vibrate(35);
 }
 
 function setupD20GestureControls(){
@@ -780,7 +778,6 @@ async function copyWorkout({completed=false,button=null} = {}){
   try{
     await writeClipboard(workoutText({completed}));
     if(target){target.textContent = completed ? 'Completed workout copied!' : 'Workout copied!';setTimeout(()=>{target.textContent=original},1400)}
-    vibrate(30);
   }catch(error){
     console.error('Copy failed.',error);
     if(target){target.textContent='Copy failed';setTimeout(()=>{target.textContent=original},1400)}
@@ -912,7 +909,7 @@ function showSkipNotice(){showRunnerNotice('SKIPPED - you can come back')}
 function markMoveSkipped(index,{notify=true}={}){
   if(moveStates[index] === MOVE_STATE.REMAINING){
     moveStates[index] = MOVE_STATE.SKIPPED;
-    if(notify){showSkipNotice();vibrate(18)}
+    if(notify)showSkipNotice();
   }
 }
 let runnerSwipeAnimating=false;
@@ -931,7 +928,6 @@ async function navigateRunner(delta,{animate=true,fromDrag=0,markSkip=false}={})
   if(next===null){
     if(main){main.style.transform='';main.style.opacity=''}
     if(delta>0) resolveWorkoutEnd();
-    else vibrate(14);
     return;
   }
   clearTimer();runnerSwipeAnimating=true;
@@ -972,20 +968,19 @@ function toggleTimer(){
       clearTimer();
       timerRemaining = 0;
       updateTimerDisplay();
-      vibrate([120,80,120]);
-      completeCurrentMove();
+      completeCurrentMove({timerFinished:true});
     }
   },1000);
   updateTimerDisplay();
 }
-function vibrate(pattern=30){if($('vibrationToggle')?.checked && navigator.vibrate) navigator.vibrate(pattern)}
+function vibrate(pattern=30){try{if(typeof navigator.vibrate==='function'&&localStorage.getItem('amped-vibration-enabled')!=='false')navigator.vibrate(pattern);}catch{}}
 function nextMoveWithState(state,{after=currentMove}={}){
   for(let index=after+1;index<moveStates.length;index++) if(moveStates[index]===state) return index;
   return moveStates.findIndex(value=>value===state);
 }
-function completeCurrentMove(){
+function completeCurrentMove({timerFinished=false}={}){
   moveStates[currentMove] = MOVE_STATE.COMPLETED;
-  vibrate(40);
+  vibrate(timerFinished?[120,80,120]:40);
   const counts = workoutStateCounts();
   if(skipReviewMode){
     const nextSkipped = nextMoveWithState(MOVE_STATE.SKIPPED);
@@ -1033,7 +1028,6 @@ function showSkipReview(){
   $('doSkippedBtn').querySelector('span').textContent=count===1?'DO SKIPPED EXERCISE':'DO SKIPPED EXERCISES';
   $('finishWithSkipsBtn').textContent=count===1?'FINISH WITHOUT IT':'FINISH WITHOUT THEM';
   $('skipReviewScreen').classList.remove('hidden');
-  vibrate([60,70,60]);
 }
 function resumeSkippedExercises(){
   const firstSkipped=moveStates.findIndex(state=>state===MOVE_STATE.SKIPPED);
